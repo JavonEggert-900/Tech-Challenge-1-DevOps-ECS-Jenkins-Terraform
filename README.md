@@ -4,14 +4,14 @@ A React frontend and an Express backend, containerized with Docker and deployed 
 
 When the frontend can reach the backend, the page shows a GUID. The starter's `App.js` renders only the GUID (not the word "SUCCESS"), so seeing the GUID is the success signal. The backend creates the GUID once at startup, so a new GUID after a deploy means the backend container was replaced.
 
-## Live at submission
+## Status
 
-- Frontend: http://devops-challenge-alb-2036244059.us-east-2.elb.amazonaws.com
-- Jenkins: http://3.18.36.222:8080 (login details are in the submission form)
+The stack was deployed and verified, then torn down on October 14, 2026 (see Teardown). The URLs below were live during the project and no longer respond. The code, Terraform files and screenshots in this repository are the record of the work.
+
+- Frontend (was live): http://devops-challenge-alb-2036244059.us-east-2.elb.amazonaws.com
+- Jenkins (was live): http://3.18.36.222:8080
 - `main` branch: Jenkins pipeline
 - `gitops` branch: GitHub Actions workflow
-
-These URLs are live while the project is being reviewed and torn down afterward (see Teardown).
 
 ## Architecture
 
@@ -232,6 +232,8 @@ See "Fargate scaling and load testing" below for the results.
 
 ![Frontend scaled from 1 to 2 tasks under load](images/15-ecs-tasks-scaled-up.png)
 
+Note: the summary box at the top of this screenshot had not refreshed yet and still says 1 running. The task table below it shows two running tasks, the original and one added by auto scaling.
+
 ### 9. GitOps branch with GitHub Actions
 
 ```bash
@@ -297,7 +299,11 @@ aws iam delete-user --user-name jenkins-deployer
 aws ec2 delete-key-pair --key-name 1PU --region us-east-2
 ```
 
-Delete the GitHub token used by Jenkins as well.
+Delete the GitHub token used by Jenkins and its webhook as well.
+
+Result: `terraform destroy` finished with `Destroy complete! Resources: 45 destroyed.`
+
+After the destroy I swept ECS, load balancers, servers, NAT gateways, Elastic IPs, ECR, key pairs, log groups and IAM for leftovers. The only thing from this project that remained was one log group created by container metrics, which Terraform does not manage, and I deleted it by hand.
 
 ## Terraform: what each file creates
 

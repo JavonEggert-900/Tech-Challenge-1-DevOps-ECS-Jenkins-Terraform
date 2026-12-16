@@ -6,8 +6,6 @@ When the frontend can reach the backend, the page shows a GUID. The starter's `A
 
 The frontend and backend application code comes from the challenge starter repository. What I built is everything around it: the Dockerfiles, the Terraform, both pipelines, the AWS setup, and this documentation.
 
-The frontend and backend application code comes from the challenge starter repository. What I built is everything around it: the Dockerfiles, the Terraform, both pipelines, the AWS setup, and this documentation.
-
 ## Status
 
 The stack was deployed and verified, then torn down on October 14, 2026 (see Teardown). The URLs below were live during the project and no longer respond. The code, Terraform files and screenshots in this repository are the record of the work.

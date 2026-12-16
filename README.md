@@ -1,8 +1,12 @@
-# DevOps Tech Challenge: Node.js Frontend and Backend on AWS ECS Fargate
+# Tech Challenge 1: DevOps Tech Challenge, Node.js Frontend And Backend On AWS ECS Fargate
 
 A React frontend and an Express backend, containerized with Docker and deployed to AWS ECS Fargate. All infrastructure is built with Terraform. The app is delivered two ways: a Jenkins pipeline on the `main` branch and a GitHub Actions workflow on the `gitops` branch.
 
 When the frontend can reach the backend, the page shows a GUID. The starter's `App.js` renders only the GUID (not the word "SUCCESS"), so seeing the GUID is the success signal. The backend creates the GUID once at startup, so a new GUID after a deploy means the backend container was replaced.
+
+The frontend and backend application code comes from the challenge starter repository. What I built is everything around it: the Dockerfiles, the Terraform, both pipelines, the AWS setup, and this documentation.
+
+The frontend and backend application code comes from the challenge starter repository. What I built is everything around it: the Dockerfiles, the Terraform, both pipelines, the AWS setup, and this documentation.
 
 ## Status
 
@@ -31,7 +35,7 @@ Push to gitops --> GitHub Actions (OIDC role) -------> build --> ECR --> ECS new
 - The NAT gateway lets the containers reach ECR and CloudWatch outbound.
 - Both services run on Fargate, so there are no servers to manage for the app. The only server is the Jenkins EC2 instance.
 
-## Tools and environment
+## Tools And Environment
 
 - AWS: ECS Fargate, ECR, Application Load Balancer, VPC, NAT gateway, IAM, CloudWatch, EC2 (Jenkins only)
 - Terraform (AWS provider 6.x)
@@ -39,7 +43,7 @@ Push to gitops --> GitHub Actions (OIDC role) -------> build --> ECR --> ECS new
 - Jenkins (running in a container on EC2), GitHub Actions with OIDC
 - macOS for local work, Amazon Linux 2023 on the Jenkins server
 
-## Repository layout
+## Repository Layout
 
 ```
 backend/                  Express app, Dockerfile, config.js (CORS origin)
@@ -58,15 +62,15 @@ images/                   Screenshots used in this README
 
 Placeholders used below: `<ACCOUNT_ID>`, `<ALB_DNS>`, `<JENKINS_IP>`, `<GITHUB_USER>`, `<REPO>`.
 
-## Deployment guide
+## Deployment Guide
 
-### 0. Repository setup
+### 0. Repository Setup
 
 The starter code was cloned from the challenge repository, its `origin` was repointed to a new private repository, and the code was pushed. The reviewer was added as a collaborator.
 
 ![Private repository with the reviewer invited](images/01-github-private-repo-collaborator.png)
 
-### 1. Run the app locally
+### 1. Run The App Locally
 
 ```bash
 cd backend && npm ci && npm start        # http://localhost:8080
@@ -79,7 +83,7 @@ The backend answers `GET` on port 8080 with a JSON id. The frontend calls it and
 
 ![Frontend on localhost:3000 showing the same GUID](images/03-frontend-guid-localhost-3000.png)
 
-### 2. Containerize and test locally
+### 2. Containerize And Test Locally
 
 Each app has its own Dockerfile.
 
@@ -105,7 +109,7 @@ Opening `http://localhost:3000` shows the GUID created by the backend container.
 
 ![Frontend container showing the backend container's GUID](images/08-frontend-container-guid.png)
 
-### 3. Create the Jenkins SSH key pair
+### 3. Create The Jenkins SSH Key Pair
 
 Terraform expects a key pair named `1PU` to exist in `us-east-2`.
 
@@ -117,7 +121,7 @@ chmod 400 ~/.ssh/1PU.pem
 
 The private key stays outside the repository. `*.pem` is in `.gitignore`.
 
-### 4. Provision the infrastructure with Terraform
+### 4. Provision The Infrastructure With Terraform
 
 ```bash
 cd terraform
@@ -133,7 +137,7 @@ terraform apply
 
 Terraform state is stored locally in `terraform/terraform.tfstate` and is ignored by Git. Keep that file until `terraform destroy` is done.
 
-### 5. Set up the Jenkins server
+### 5. Set Up The Jenkins Server
 
 ```bash
 ssh -i ~/.ssh/1PU.pem ec2-user@<JENKINS_IP>
@@ -163,7 +167,7 @@ Then open `http://<JENKINS_IP>:8080`, unlock Jenkins, install the suggested plug
 
 ![Jenkins dashboard on the public address](images/10-jenkins-dashboard-public-url.png)
 
-### 6. Jenkins credentials and the pipeline job
+### 6. Jenkins Credentials And The Pipeline Job
 
 Jenkins gets its own limited IAM user instead of the admin keys:
 
@@ -192,7 +196,7 @@ The `Jenkinsfile` has five stages: checkout, build both images, authenticate to 
 
 ![Jenkins pipeline, all stages green](images/11-jenkins-pipeline-green.png)
 
-### 7. Point the app at the load balancer
+### 7. Point The App At The Load Balancer
 
 After the first build pushes images, ECS starts the tasks. Then change the two config files to the load balancer address and push to `main`. The webhook starts a new build on its own.
 
@@ -219,7 +223,7 @@ Opening the load balancer address now shows a GUID.
 
 ![ECS services running](images/13-ecs-services-running.png)
 
-### 8. Load test and scaling
+### 8. Load Test And Scaling
 
 ```bash
 brew install siege
@@ -234,7 +238,7 @@ See "Fargate scaling and load testing" below for the results.
 
 Note: the summary box at the top of this screenshot had not refreshed yet and still says 1 running. The task table below it shows two running tasks, the original and one added by auto scaling.
 
-### 9. GitOps branch with GitHub Actions
+### 9. GitOps Branch With GitHub Actions
 
 ```bash
 git checkout -b gitops
@@ -305,7 +309,7 @@ Result: `terraform destroy` finished with `Destroy complete! Resources: 45 destr
 
 After the destroy I swept ECS, load balancers, servers, NAT gateways, Elastic IPs, ECR, key pairs, log groups and IAM for leftovers. The only thing from this project that remained was one log group created by container metrics, which Terraform does not manage, and I deleted it by hand.
 
-## Terraform: what each file creates
+## Terraform: What Each File Creates
 
 | File | Creates |
 |---|---|
@@ -320,7 +324,7 @@ After the destroy I swept ECS, load balancers, servers, NAT gateways, Elastic IP
 | `jenkins.tf` | Jenkins EC2 instance and Elastic IP |
 | `outputs.tf` | Load balancer DNS, repository URLs, cluster name, Jenkins URL |
 
-## Jenkins server infrastructure
+## Jenkins Server Infrastructure
 
 - Instance: EC2 `t3.small` (2 vCPU, 2 GB memory), Amazon Linux 2023, in a public subnet.
 - Disk: 30 GB gp3, encrypted.
@@ -332,7 +336,7 @@ After the destroy I swept ECS, load balancers, servers, NAT gateways, Elastic IP
 - IAM: a dedicated user `jenkins-deployer` with `AmazonEC2ContainerRegistryPowerUser` and `AmazonECS_FullAccess`. Its keys are stored in Jenkins as the `aws-jenkins` credential and used only inside `withCredentials` blocks. The Jenkins server itself has no IAM role.
 - Jenkins reads this private repository with a fine-grained, read-only GitHub token stored as `github-pat`.
 
-## Fargate scaling and load testing
+## Fargate Scaling And Load Testing
 
 Both ECS services use the same settings, defined by variables in Terraform:
 
@@ -347,7 +351,7 @@ What this test does and does not show:
 - Siege requests the home page, so it loads the frontend. The backend call happens in a real browser, which siege does not run. I only checked the frontend's task count, and I did not test backend scaling.
 - I used 8 minutes instead of 2, because I expected scale-out to need CPU above the target for a few minutes plus task start-up time.
 
-## Decisions that differ from the provided guide
+## Decisions That Differ From The Provided Guide
 
 - The provider is pinned to `~> 6.0` (stable 6.x) instead of `6.0.0-beta2`.
 - `depends_on = [aws_lb_listener_rule.backend]` added to the backend service so Terraform builds the load balancer attachment first.
@@ -359,7 +363,7 @@ What this test does and does not show:
 - GitHub Actions uses `checkout@v4` and `configure-aws-credentials@v4`, and the role trust policy is limited to this repository and the `gitops` branch.
 - `.gitignore` additions: Terraform state and plugin folders, `*.tfvars`, `.env`, `*.pem`.
 
-## Known limitations
+## Known Limitations
 
 - Jenkins and the app are served over plain HTTP, with no certificate.
 - SSH to the Jenkins server is open to the whole internet, following the guide. In production I would limit it to my own IP.
@@ -369,7 +373,7 @@ What this test does and does not show:
 - Images are tagged `latest` only, so there is no way to roll back to a specific version.
 - The starter app's npm dependencies are about five years old and report hundreds of known vulnerabilities. I did not run `npm audit fix --force`, because it can break the app. A real project would update them on a schedule.
 
-## Key skills demonstrated
+## Key Skills Demonstrated
 
 - Infrastructure as Code with Terraform: VPC, ECS Fargate, ALB, ECR, IAM, auto scaling
 - Containerization with Docker
@@ -380,7 +384,7 @@ What this test does and does not show:
 - Load testing and reading scaling behavior
 - Troubleshooting and technical documentation
 
-## Lessons learned
+## Lessons Learned
 
 - **File names are case sensitive on Linux.** My frontend file was saved as `dockerfile` on a Mac, which would have failed on the Linux build servers. I renamed it before the first commit.
 - **Keep the Terraform state file.** It is local and ignored by Git, and `terraform destroy` depends on it.

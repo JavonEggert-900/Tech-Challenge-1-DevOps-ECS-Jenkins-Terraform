@@ -66,8 +66,6 @@ Placeholders used below: `<ACCOUNT_ID>`, `<ALB_DNS>`, `<JENKINS_IP>`, `<GITHUB_U
 
 The starter code was cloned from the challenge repository, its `origin` was repointed to a new private repository, and the code was pushed. The reviewer was added as a collaborator.
 
-![Private repository with the reviewer invited](images/01-github-private-repo-collaborator.png)
-
 ### 1. Run The App Locally
 
 ```bash

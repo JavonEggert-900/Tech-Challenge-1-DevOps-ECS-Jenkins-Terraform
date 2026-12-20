@@ -386,4 +386,7 @@ What this test does and does not show:
 
 - **File names are case sensitive on Linux.** My frontend file was saved as `dockerfile` on a Mac, which would have failed on the Linux build servers. I renamed it before the first commit.
 - **Keep the Terraform state file.** It is local and ignored by Git, and `terraform destroy` depends on it.
-- **OIDC trust has to match exactly.** The first GitHub Actions run failed with "Not
+- **OIDC trust has to match exactly.** The first GitHub Actions run failed with "Not authorized to perform sts:AssumeRoleWithWebIdentity". I added a debug step that printed the `sub` claim and found GitHub had sent the user and repository with numeric IDs. I updated the trust policy to match that value exactly, the re-run succeeded, and I removed the debug step.
+- **Containers need a restart policy.** Installing Jenkins plugins restarted Jenkins and the container stopped, which took the server offline. I started it again and set `docker update --restart unless-stopped jenkins`.
+- **Tools installed inside a container do not always survive.** The AWS CLI was missing inside the Jenkins container when the pipeline needed it, so I installed it again with `docker exec`. A custom image with the CLIs baked in would avoid this.
+- **Read the real error before changing things.** Printing the actual token claim solved the OIDC problem faster than guessing at the trust policy.
